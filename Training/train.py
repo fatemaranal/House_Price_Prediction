@@ -3,10 +3,11 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn
 import joblib
+import numpy as np
 
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import Pipeline
+from sklearn.pipeline import Pipeline
 from  sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder ,StandardScaler
 
@@ -15,10 +16,10 @@ from sklearn.tree import DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.ensemble import GradientBoostingRegressor
 
-from sklearn.metrics import mean_absolute_error,mean_squared_error,r2_score
-os.makedirs("Model",exists_ok=True)
+from sklearn.metrics import mean_absolute_error,mean_squared_error,r2_score,root_mean_squared_error
+os.makedirs("Model",exist_ok=True)
 df=pd.read_csv("../data/Housing.csv")
-df=df.drop_duplicates
+df=df.drop_duplicates()
 x=df.drop("median_house_value",axis=1)
 y=df["median_house_value"]
 num_col=x.select_dtypes(include=["int64","float64"]).columns.tolist()
@@ -36,6 +37,46 @@ models={
         }
 results=[]
 trained_model={}
+for name,algorithm in models.items():
+    pipeline=Pipeline([
+       ("preprocess",preprocess),
+    ("model",algorithm )
+    ])
+    print(f"\nTrainning {name}...")
+    pipeline.fit(x_train,y_train)
+    prediction=pipeline.predict(x_test)
+    mae=mean_absolute_error(y_test,prediction)
+    rmse=root_mean_squared_error(y_test,prediction)
+    
+    r2=r2_score(y_test,prediction)
+    
+    results.append({"model":name,"mae":mae,"r2":r2,"rmse":rmse})
+    trained_model[name]=pipeline
+results_df=pd.DataFrame(results)
+results_df=results_df.sort_values (by="rmse",ascending=True)
+print("\nModel comparison table")
+print(results_df.to_string(index=False))
+best_model_name=results_df.iloc[0]["model"]
+best_model=trained_model[best_model_name]
+print("\n best model",best_model_name)
+joblib.dump(best_model,"Model/best_model.pkl")
+
+
+joblib.dump(
+    {
+        "best_model_name":best_model_name,
+        "results":results_df,
+        "feature_column":x.columns.to_list()
+    },
+    "Model/model_info.pkl"
+    )
+best_prediction=best_model.predict(x_test)
+prediction_df=pd.DataFrame({"Actual price":y_test.values,"predicted_price":best_prediction,"error":y_test.values-best_prediction})
+prediction_df.to_csv("Model/prediction.csv",index=False)
+results_df.to_csv("Model/Model_comparison.csv",index=False)
+print("\n model saved successfully")
+
+
 
 
 

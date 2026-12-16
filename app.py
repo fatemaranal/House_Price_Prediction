@@ -39,7 +39,7 @@ with col1:
                                     max_value=float(df["housing_median_age"].max()),
                                     value=20.0)
     
-    total_rooms=st.number_input("total rooms",min_value=1.0,
+    total_rooms=st.number_input("total_rooms",min_value=1.0,
                              max_value=float(df["total_rooms"].max()),value=200.0)
     total_bedroom=st.number_input("total_bedrooms",
                                   min_value=1.0,
@@ -47,14 +47,36 @@ with col1:
                                   value=20.0)
 with col2:
     population=st.number_input("population",min_value=1.0,max_value=float(df["population"].max()),value=1000.0)
-    house_hold=st.number_input("house_hold",min_value=1.0,max_value=float(df["households"].max()),value=350.0)
+    households=st.number_input("households",min_value=1.0,max_value=float(df["households"].max()),value=350.0)
     median_income=st.number_input("median_income",min_value=1.0,max_value=float(df["median_income"].max()),value=4.0)
     ocean_proximity=st.selectbox("ocean_proximity",options=sorted(df["ocean_proximity"].dropna().unique()))
 input_data=pd.DataFrame([{
-   "longitude":longitude,"latitude":latitude,"house_median_age":housing_medain_age,"total rooms":total_rooms,
-   "toatal_bedrooms":total_bedroom,
+   "longitude":longitude,"latitude":latitude,"housing_median_age":housing_medain_age,"total_rooms":total_rooms,
+   "total_bedrooms":total_bedroom,"ocean_proximity":ocean_proximity,"population":population,"households":households,"median_income":median_income
 
 }])
+st.divider()
+if st.button("predict house value",type="primary"):
+    prediction=model.predict(input_data)[0]
+    st.success("prediction completed")
+    st.metric(label="Estimated median house price",value=f"${prediction:,.2f}")
+    st.caption("this is a model estimate based on historical data")
+    st.badge("California housingdata set")
+st.divider()
+st.subheader("Model performance comparison")
+results=info["results"]
+st.dataframe(results,use_container_width=True,hide_index=True)
+st.bar_chart(results.set_index("model")["rmse"])
+st.subheader("data set preview")
+st.dataframe(df,use_container_width=True)
+
+
+
+
+
+
+
+
 
 
     

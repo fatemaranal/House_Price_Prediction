@@ -18,7 +18,7 @@ from sklearn.ensemble import GradientBoostingRegressor
 
 from sklearn.metrics import mean_absolute_error,mean_squared_error,r2_score,root_mean_squared_error
 os.makedirs("Model",exist_ok=True)
-df=pd.read_csv("../data/Housing.csv")
+df=pd.read_csv("data/Housing.csv")
 df=df.drop_duplicates()
 x=df.drop("median_house_value",axis=1)
 y=df["median_house_value"]
